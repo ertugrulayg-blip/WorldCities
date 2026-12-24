@@ -39,7 +39,7 @@ export const scene = () => `<svg class="scene" viewBox="8 40 384 296" preserveAs
     <g ${H} fill="#2340c7"><text x="36" y="56" font-size="54" letter-spacing="6">5790</text><text x="36" y="118" font-size="54" letter-spacing="6">5871</text><text x="36" y="180" font-size="54" letter-spacing="6" >56</text></g>
     <path d="M36 66q58 5 108 0" fill="none" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 200"/>
     <path d="M36 128q58 5 108 0" fill="none" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 200"/>
-    <circle cx="80" cy="100" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/><circle cx="106" cy="100" r="19" fill="none" stroke="#f2a100" stroke-width="3.500"/><circle cx="77" cy="38" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/>
+    <circle cx="80" cy="100" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/><path d="M96 130h22" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="38" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/>
   </g>
   <g transform="translate(208 62) rotate(8)">${folded('#d62f2b')}</g>
   ${pencil(118, 236, 38, 1.05)}</svg>`;
