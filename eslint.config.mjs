@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Kendi derlemesi olan ayrı proje:
+    "oyun/**",
   ]),
 ]);
 

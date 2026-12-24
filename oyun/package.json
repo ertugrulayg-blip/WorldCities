@@ -1,0 +1,32 @@
+{
+  "name": "kapali-kagit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kapalı Kâğıt: iki kişilik sayı bulma düellosu",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "test:online": "node test/online-e2e.mjs",
+    "olc": "node scripts/zorluk-olc.mjs",
+    "android": "npm run build && npx cap sync android",
+    "ios": "npm run build && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

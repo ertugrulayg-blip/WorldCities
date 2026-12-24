@@ -1,0 +1,74 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && (!data.exists() || !data.child('guest').exists() || data.child('host/uid').val() === auth.uid || data.child('guest/uid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('host/uid').val() === auth.uid && !newData.child('guest').exists() && !newData.child('rounds').exists()) || (!newData.exists() && (data.child('host/uid').val() === auth.uid || data.child('guest/uid').val() === auth.uid)))",
+        ".validate": "$code.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['n', 'clue', 'at', 'host'])",
+        "n": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 10 && newData.val() % 1 === 0" },
+        "clue": { ".validate": "newData.val() === 'klasik' || newData.val() === 'renkli'" },
+        "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "host": {
+          "uid": { ".validate": "newData.isString()" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "$x": { ".validate": false }
+        },
+        "guest": {
+          ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/host').exists() && newData.child('uid').val() === auth.uid && root.child('rooms/' + $code + '/host/uid').val() !== auth.uid",
+          ".validate": "newData.hasChildren(['uid', 'name'])",
+          "uid": { ".validate": "newData.isString()" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "$x": { ".validate": false }
+        },
+        "online": {
+          "$role": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/' + $role + '/uid').val() === auth.uid",
+            ".validate": "newData.isBoolean() && ($role === 'host' || $role === 'guest')"
+          }
+        },
+        "rounds": {
+          "$r": {
+            "commit": {
+              "$role": {
+                ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/guest').exists() && root.child('rooms/' + $code + '/' + $role + '/uid').val() === auth.uid",
+                ".validate": "newData.isString() && newData.val().length === 64"
+              }
+            },
+            "turns": {
+              "$t": {
+                ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/' + newData.child('by').val() + '/uid').val() === auth.uid && data.parent().parent().child('commit/host').exists() && data.parent().parent().child('commit/guest').exists()",
+                ".validate": "newData.hasChildren(['by', 'g'])",
+                "by": { ".validate": "newData.val() === 'host' || newData.val() === 'guest'" },
+                "g": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]+$/) && newData.val().length === root.child('rooms/' + $code + '/n').val()" },
+                "$x": { ".validate": false }
+              }
+            },
+            "answers": {
+              "$t": {
+                ".write": "auth != null && !data.exists() && data.parent().parent().child('turns/' + $t).exists() && (root.child('rooms/' + $code + '/host/uid').val() === auth.uid || root.child('rooms/' + $code + '/guest/uid').val() === auth.uid) && root.child('rooms/' + $code + '/' + data.parent().parent().child('turns/' + $t + '/by').val() + '/uid').val() !== auth.uid",
+                ".validate": "newData.hasChildren(['b', 'c', 'm'])",
+                "b": { ".validate": "newData.isNumber()" },
+                "c": { ".validate": "newData.isNumber()" },
+                "m": { ".validate": "newData.isString() && newData.val().matches(/^[012]+$/)" },
+                "$x": { ".validate": false }
+              }
+            },
+            "reveal": {
+              "$role": {
+                ".write": "auth != null && !data.exists() && root.child('rooms/' + $code + '/' + $role + '/uid').val() === auth.uid",
+                ".validate": "newData.hasChildren(['s', 'k'])",
+                "s": { ".validate": "newData.isString() && newData.val().length <= 10" },
+                "k": { ".validate": "newData.isString() && newData.val().length <= 64" },
+                "$x": { ".validate": false }
+              }
+            },
+            "$x": { ".validate": false }
+          }
+        },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}

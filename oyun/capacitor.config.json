@@ -1,0 +1,11 @@
+{
+  "appId": "com.kapalikagit.app",
+  "appName": "Kapalı Kâğıt",
+  "webDir": "dist",
+  "backgroundColor": "#2340c7",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
