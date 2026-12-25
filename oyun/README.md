@@ -22,7 +22,7 @@
 ## Çalıştırma
 
 ```bash
-cd oyun
+cd oyun                # Node 24 veya üstü gerekir
 npm install
 npm run dev          # http://localhost:5173
 npm test             # kurallar ve bilgisayar rakip
@@ -43,7 +43,8 @@ Gizli sayılar maç bitmeden sunucuya yazılmaz, sadece özetleri gider. Maç so
 
 ## Telefona kurma
 
-- **Android:** [Android Studio](https://developer.android.com/studio) kur, `npm run android`, sonra `npx cap open android` ve Çalıştır. Yayın için **Build > Generate Signed App Bundle**. En az Android 8.
+- **Android, hızlı deneme:** `npm run android && cd android && ./gradlew assembleDebug`. Dosya: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- **Android, yayın:** [Android Studio](https://developer.android.com/studio) kur, `npm run android`, sonra `npx cap open android` ve Çalıştır. Yayın için **Build > Generate Signed App Bundle**. En az Android 8.
 - **iPhone:** Mac'te Xcode ile `npm run ios`, sonra `npx cap open ios`.
 
 ## Reklamlar (AdMob)
