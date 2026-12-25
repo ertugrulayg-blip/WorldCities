@@ -33,11 +33,13 @@ const cases = {
     await g.tap('ladder'); await g.page.click('.desk [data-a=climb]');
     for (let n = 2; n <= 10; n++) {
       await winNow(g);
+      await g.tap('review'); assert.equal(await g.page.$('#sheet .m0, #sheet .m1, #sheet .m2'), null, 'klasikte hangi rakamın tuttuğu görünmemeli'); await g.tap('close');
       assert.equal((await g.saved()).ladder, n + 1);
       if (n < 10) await g.tap('again');
     }
     assert.match(await g.text(), /tepesine/);
     await g.tap('homead'); assert.match(await g.text(), /Tamamlandı/);
+    await g.tap('ladder'); await g.tap('easyladder'); await g.page.click('.desk [data-a=climb]'); await winNow(g); await g.tap('review'); assert.ok(await g.page.$('#sheet .m2'), 'kolay modda renk görünmeli'); await g.tap('close'); await g.tap('homead');
     await g.tap('settings'); await g.tap('resetask'); await g.tap('reset'); assert.equal((await g.saved()).ladder, 2);
   },
   async bilgisayarKazanabilir() {

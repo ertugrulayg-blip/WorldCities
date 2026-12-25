@@ -1,7 +1,7 @@
 /* global __ONLINE__ */
 import {
   MIN_N, MAX_N, isValid, randomNumber, score, sayScore, newMatch, applyGuess, isLastChance, solved,
-  defaultClue, jokersFor, useJoker, digitStates, knownPositions,
+  DEFAULT_CLUE, jokersFor, useJoker, digitStates, knownPositions,
 } from './core.js';
 import { LEVELS, aiGuess } from './ai.js';
 import { store, save } from './store.js';
@@ -12,8 +12,10 @@ import { initAds, canReward, showReward, maybeFullAd, banner, hasPrivacyOptions,
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app'), sheet = $('#sheet');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const CLUES = { klasik: 'Klasik', renkli: 'Renkli' };
-const LADDER_MEMORY = (n) => 0.35 + (n - 2) * 0.06;
+const CLUES = { klasik: 'Klasik', renkli: 'Kolay' };
+// Basamak çıktıkça rakip ipuçlarını daha az unutur. Klasikte uzun sayı zaten zor, artış yavaş.
+const LADDER_MEMORY = (n, clue) => 0.35 + (n - 2) * (clue === 'renkli' ? 0.06 : 0.02);
+const ladderClue = () => (store.easyLadder ? 'renkli' : DEFAULT_CLUE);
 const COLORS = ['#2340c7', '#d62f2b'];
 
 let screen = 'home';
@@ -71,23 +73,24 @@ function ladder() {
   const steps = [];
   for (let n = MAX_N; n >= MIN_N; n--) {
     const st = n < store.ladder ? 'done' : n === store.ladder ? 'now' : '';
-    const best = store.best[n + defaultClue(n)[0]];
+    const best = store.best[n + ladderClue()[0]];
     const sub = st === 'done' ? (best ? `En iyi: ${best} soru` : 'Geçildi') : st === 'now' ? 'Sıradaki' : 'Kilitli';
     steps.push(`<li><button class="step ${st}" style="--k:${n - 2}" data-a="climb" data-v="${n}" ${n > store.ladder ? 'disabled' : ''}><b>${n}</b><span>${n} rakam<small>${sub}</small></span></button></li>`);
   }
   show('ladder', `<main class="screen grid">${bar('Merdiven', 'home', helpBtn)}
     <div class="ladder"><ol>${steps.join('')}</ol></div>
     <div class="desk"><p class="note">${store.ladder > MAX_N ? 'Merdivenin tepesindesin. İstediğin basamağı yeniden oynayabilirsin.' : 'Kazandıkça bir rakam eklenir, rakip de daha dikkatli oynar.'}</p>
+    <button class="toggle" role="switch" aria-checked="${!!store.easyLadder}" data-a="easyladder">Kolay mod: tutan rakamlar renkli</button>
     <button class="btn y" data-a="climb" data-v="${Math.min(store.ladder, MAX_N)}">${Math.min(store.ladder, MAX_N)} rakamla oyna</button></div></main>`);
   $('.step.now')?.scrollIntoView({ block: 'center' });
 }
 
 // ------------------------------------------------------------ maç ayarları
-const NOTE_N = (n) => n <= 2 ? 'Isınma turu. Birkaç soruda biter.' : n <= 5 ? 'Klasik oyun. Mantık ve biraz şans.' : n <= 7 ? 'Zor. Not almadan olmaz.' : n < 10 ? 'Çok zor. Renkli ipucu iyi gider.' : 'On rakamın hepsi sayıda var, bütün mesele sıraları.';
+const NOTE_N = (n) => n <= 2 ? 'Isınma turu. Birkaç soruda biter.' : n <= 5 ? 'Klasik oyun. Mantık ve biraz şans.' : n <= 7 ? 'Zor. Not almadan olmaz.' : n < 10 ? 'Çok zor. Uzun bir maç olur.' : 'On rakamın hepsi sayıda var, bütün mesele sıraları.';
 const clueEg = (clue) => `<div class="eg"><span>Gizli sayı 5678, soru:</span>${digits('5790', clue === 'renkli' ? score('5678', '5790').m : '')}<b>1 doğru yerde, 1 yanlış yerde</b></div>
-  <p>${clue === 'renkli' ? 'Hangi rakamın tuttuğu renkle gösterilir.' : 'Sadece kaç tane tuttuğu söylenir, hangisi olduğunu sen bulursun.'}</p>`;
+  <p>${clue === 'renkli' ? 'Kolay mod: hangi rakamın tuttuğu renkle gösterilir.' : 'Sadece kaç tane tuttuğu söylenir. Hangileri olduğunu sora sora sen bulursun.'}</p>`;
 const commonFields = () => `<section class="field"><h2>Kaç rakam?</h2><div class="nums" role="radiogroup" aria-label="Kaç rakam">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button role="radio" aria-checked="${n === setup.n}" data-a="n" data-v="${n}">${n}</button>`).join('')}</div><p>${NOTE_N(setup.n)}</p></section>
-  <section class="field"><h2>İpucu</h2>${seg('clue', Object.entries(CLUES), setup.clue ?? defaultClue(setup.n), 'İpucu')}${clueEg(setup.clue ?? defaultClue(setup.n))}</section>`;
+  <section class="field"><h2>Cevap nasıl verilsin?</h2>${seg('clue', Object.entries(CLUES), setup.clue ?? DEFAULT_CLUE, 'Cevap nasıl verilsin')}${clueEg(setup.clue ?? DEFAULT_CLUE)}</section>`;
 
 function setupScreen(kind) {
   setup = { ...store.setup, ...(setup ?? {}), kind };
@@ -104,7 +107,6 @@ function changeSetup(patch) {
   keepNames();
   const y = $('.form')?.scrollTop ?? 0, code = $('#code')?.value;
   Object.assign(setup, patch);
-  if (patch.n) setup.clue = null;
   save({ setup: { n: setup.n, clue: setup.clue, level: setup.level } });
   feel.key();
   if (screen === 'online') onlineScreen(); else setupScreen(setup.kind);
@@ -205,7 +207,7 @@ function gameScreen(view = M.mode === 'two' ? M.turn : 0) {
   stopTimer();
   G = { view, phase: 'ask', status: '', fresh: false };
   D = newDraft(M.n);
-  const title = M.mode === 'ladder' ? `Merdiven: ${M.n} rakam` : `${M.n} rakam, ${CLUES[M.clue].toLocaleLowerCase('tr')}`;
+  const title = M.mode === 'ladder' ? `Merdiven: ${M.n} rakam${M.clue === 'renkli' ? ', kolay' : ''}` : `${M.n} rakam, ${CLUES[M.clue].toLocaleLowerCase('tr')}`;
   show('game', `<main class="screen p${M.mode === 'two' ? view : 0} ${lots(M.n)}">${bar(title, 'quit', helpBtn)}
     <div class="strip"></div><div class="pad grid" tabindex="-1"></div><div class="desk"></div></main>`);
   drawStrip(); drawPad();
@@ -283,7 +285,7 @@ function ask() {
 function aiTurn() {
   G.phase = 'think';
   G.timer = setTimeout(() => {
-    const mem = M.mode === 'ladder' ? LADDER_MEMORY(M.n) : LEVELS[M.level].hafiza;
+    const mem = M.mode === 'ladder' ? LADDER_MEMORY(M.n, M.clue) : LEVELS[M.level].hafiza;
     applyGuess(M, aiGuess(M.n, M.players[1].guesses, M.clue, mem));
     save({ match: M });
     feel.write();
@@ -357,17 +359,16 @@ async function again() {
   if (last.mode === 'ladder') return climb(last.winner === 1 ? last.n : Math.min(last.n + 1, MAX_N), first);
   prepare({ mode: last.mode, n: last.n, clue: last.clue, level: last.level, first, names: last.players.map((p) => p.name) });
 }
-const climb = (n, first = 0) => prepare({ mode: 'ladder', n, clue: defaultClue(n), first, names: ['Sen', 'Bilgisayar'] });
+const climb = (n, first = 0) => prepare({ mode: 'ladder', n, clue: ladderClue(), first, names: ['Sen', 'Bilgisayar'] });
 
 // ------------------------------------------------------------ pencereler
 function help() {
   openSheet(`<h2 id="sheet-title">Nasıl oynanır?</h2>
     <p>İki taraf da rakamları birbirinden farklı gizli bir sayı yazar. Sırayla birbirinize sayı sorarsınız, karşı taraf kaç rakamın tuttuğunu söyler.</p>
     <div class="example"><div class="duo"><span>Rakibin sayısı<b style="color:var(--red)">5678</b></span><span>Senin sorun<b style="color:var(--blue)">5790</b></span></div><p><b>1 doğru yerde, 1 yanlış yerde</b></p></div>
-    <div class="rule ds"><span class="d m2">5</span><p>Sayıda var, yeri de doğru.</p></div>
-    <div class="rule ds"><span class="d m1">7</span><p>Sayıda var ama başka bir yerde.</p></div>
-    <div class="rule ds"><span class="d m0">9</span><p>Sayıda yok. 0 da öyle.</p></div>
-    <p><b>Klasik</b> ipucunda sadece kaç tane tuttuğu söylenir. <b>Renkli</b> ipucunda hangisinin tuttuğu da görünür. 6 rakamdan itibaren renkli önerilir.</p>
+    <p>Neden? 5 sayıda var ve yeri doğru. 7 de var ama başka bir yerde. 9 ve 0 hiç yok.</p>
+    <p>Ama sana yalnızca “1 doğru yerde, 1 yanlış yerde” denir. <b>Hangileri olduğunu ve yerlerini sora sora kendin bulursun.</b></p>
+    <p>Zor gelirse <b>Kolay</b> modu seç: tutan rakamlar yeşil ve sarı görünür.</p>
     <p><b>Not</b> düğmesine bas, sonra klavyede rakamlara dokunarak “yok” ya da “var” diye işaretle. <b>Joker</b> rakibin bir rakamını yeriyle açar.</p>
     <p>Herkes eşit sayıda soru sorar: ilk başlayan bilirse ötekinin bir son hakkı olur.</p>
     <button class="btn y" data-a="close">Anladım</button>`);
@@ -500,11 +501,12 @@ const actions = {
   n: (v) => changeSetup({ n: +v }), clue: (v) => changeSetup({ clue: v }), level: (v) => changeSetup({ level: v }),
   start: () => {
     keepNames();
-    const { kind, n, level } = setup, clue = setup.clue ?? defaultClue(n);
+    const { kind, n, level } = setup, clue = setup.clue ?? DEFAULT_CLUE;
     if (kind === 'two') return prepare({ mode: 'two', n, clue, names: store.names.map((x, i) => x || `${i + 1}. oyuncu`) });
     prepare({ mode: 'ai', n, clue, level, names: ['Sen', 'Bilgisayar'] });
   },
   climb: (v) => climb(+v),
+  easyladder: () => { save({ easyLadder: !store.easyLadder }); feel.key(); ladder(); },
   resume: () => { M = store.match; if (M.mode === 'two') cover(M.turn, 'Kaldığınız yerden devam.', 'Hazırım', () => gameScreen()); else gameScreen(); },
   key: typeDigit, del: backspace, slot: (v) => tapSlot(+v),
   random: () => { D.slots = [...randomNumber(D.n)]; D.cur = null; feel.write(); drawSecret(); },
@@ -526,7 +528,7 @@ const actions = {
   resetask: () => confirmSheet('Merdiven sıfırlansın mı?', '2 rakamdan yeniden başlarsın. Rekorların kalır.', 'Sıfırla', 'reset'),
   reset: () => { save({ ladder: MIN_N }); sheet.close(); home(); },
   online: () => { setup = null; onlineScreen(); },
-  create: () => enterRoom((m) => m.createRoom({ name: store.myName || 'Oyuncu', n: setup.n, clue: setup.clue ?? defaultClue(setup.n) })),
+  create: () => enterRoom((m) => m.createRoom({ name: store.myName || 'Oyuncu', n: setup.n, clue: setup.clue ?? DEFAULT_CLUE })),
   join: () => {
     const code = $('#code').value.toLocaleUpperCase('en').replace(/[^A-Z0-9]/g, '');
     if (code.length !== 5) { feel.no(); return shake($('#code')); }

@@ -16,8 +16,8 @@ Diyelim rakibin 5678 yazdı, sen 5790 dedin. 5 doğru yerde, 7 yanlış yerde, 9
 - Merdiven: 2 rakamla başla, kazandıkça 10 rakama kadar tırman
 - Aynı telefonda iki kişi: sayını yaz, kâğıdını kapat, telefonu ver
 - Bilgisayara karşı: Çırak, Kalfa ya da Usta
-- Klasik ipucu: sadece kaç tane tuttuğunu öğren
-- Renkli ipucu: hangi rakamın tuttuğunu da gör
+- Sana sadece kaç rakamın tuttuğu söylenir, hangileri olduğunu sen bulursun
+- Kolay mod: zorlanırsan tutan rakamları renkli gör
 - Not al, rakam ele, sıkışınca joker kullan
 - Herkese eşit hak: ilk bilen kazanmış sayılmaz, rakibin bir son hakkı var
 

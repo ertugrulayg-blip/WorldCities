@@ -6,16 +6,16 @@
 
 - **2-10 rakam**, hepsi birbirinden farklı. Sayı 0'la başlayabilir.
 - **Eşit hak:** ilk başlayan bilirse ötekinin bir son hakkı olur. O da bilirse berabere.
-- **Zorluk ölçülerek ayarlandı** (`npm run olc`). Aşağıdaki sayılar, bilgisayarın sayıyı ortalama kaç soruda bulduğu:
+- **Zorluk ölçüldü** (`npm run olc`). Aşağıdaki sayılar, bilgisayarın sayıyı ortalama kaç soruda bulduğu:
 
-| Rakam | Klasik ipucu: Çırak / Usta | Renkli ipucu: Çırak / Usta |
+| Rakam | Klasik: Çırak / Usta | Kolay (renkli): Çırak / Usta |
 |---|---|---|
 | 4 | 8,5 / 5,5 | 6,2 / 4,2 |
 | 6 | 10,7 / 6,7 | 6,6 / 4,2 |
 | 8 | 14,6 / 8,8 | 7,1 / 4,8 |
 | 10 | 19,0 / 11,1 | 8,3 / 5,5 |
 
-  Bu yüzden 2-5 rakamda klasik, 6-10 rakamda renkli ipucu varsayılan. Maç kurarken değiştirilebilir.
+  Varsayılan her yerde klasik kural: sadece kaç rakamın tuttuğu söylenir, hangileri olduğunu oyuncu bulur. Tutan rakamları renkle gösteren kolay mod, maç kurarken ya da Merdiven ekranında açılır.
 - **Joker:** 3-6 rakamda 1, 7-10 rakamda 2 hak. Rakibin bir rakamını yeriyle açar. Online odada yok.
 - **Bilgisayar** senin sayına bakmaz, sadece aldığı ipuçlarını kullanır. Kolay seviyelerde ipuçlarının bir kısmını unutur.
 

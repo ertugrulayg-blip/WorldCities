@@ -36,10 +36,8 @@ export const foldSvg = (c, label) => `<svg class="fold" viewBox="0 0 190 220" ar
 export const scene = () => `<svg class="scene" viewBox="8 40 384 296" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${GRID}</defs>
   <g transform="translate(24 74) rotate(-9)">
     <path d="M9 9H179V229H9Z" fill="#0002"/><path d="M0 0H170V220H0Z" fill="url(#kare)"/><path d="M24 0V220" stroke="#f0a3a0" stroke-width="1.500"/>
-    <g ${H} fill="#2340c7"><text x="36" y="56" font-size="54" letter-spacing="6">5790</text><text x="36" y="118" font-size="54" letter-spacing="6">5871</text><text x="36" y="180" font-size="54" letter-spacing="6" >56</text></g>
-    <path d="M36 66q58 5 108 0" fill="none" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 200"/>
-    <path d="M36 128q58 5 108 0" fill="none" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round" stroke-dasharray="24 200"/>
-    <circle cx="80" cy="100" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/><path d="M96 130h22" stroke="#0b8a4b" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="38" r="21" fill="none" stroke="#f2a100" stroke-width="3.500"/>
+    <g ${H} fill="#2340c7" font-size="42" letter-spacing="1"><text x="31" y="54">5790</text><text x="31" y="116">5871</text><text x="31" y="178">56</text></g>
+    ${[[24, 1, 1], [86, 2, 1]].map(([y, b, c]) => `<rect x="112" y="${y}" width="23" height="28" rx="6" fill="#0b8a4b"/><circle cx="150" cy="${y + 14}" r="12.500" fill="#ffe2a0" stroke="#f2a100" stroke-width="2"/><g ${H} font-size="24" text-anchor="middle"><text x="123.500" y="${y + 22}" fill="#fff">${b}</text><text x="150" y="${y + 22}" fill="#6b4700">${c}</text></g>`).join('')}
   </g>
   <g transform="translate(208 62) rotate(8)">${folded('#d62f2b')}</g>
-  ${pencil(118, 236, 38, 1.05)}</svg>`;
+  ${pencil(112, 240, 38, 1.05)}</svg>`;

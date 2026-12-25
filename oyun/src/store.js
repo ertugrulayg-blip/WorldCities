@@ -2,7 +2,7 @@
 const KEY = 'kapali-kagit-v1';
 const defaults = {
   sound: true, haptic: true, seenHelp: false,
-  ladder: 2, best: {}, wins: 0, losses: 0, draws: 0, played: 0, lastFullAd: 0,
+  ladder: 2, easyLadder: false, best: {}, wins: 0, losses: 0, draws: 0, played: 0, lastFullAd: 0,
   setup: { n: 4, clue: null, level: 'cirak' }, names: ['', ''], myName: '',
   match: null, room: null,
 };

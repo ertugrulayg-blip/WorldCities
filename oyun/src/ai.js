@@ -67,7 +67,7 @@ export function findConsistent(n, history, clue, rng = Math.random, maxNodes = 4
 export function aiGuess(n, history, clue, hafiza, rng = Math.random) {
   const asked = new Set(history.map((h) => h.g));
   for (let i = 0; i < 6; i++) {
-    const g = findConsistent(n, history.filter(() => rng() < hafiza), clue, rng);
+    const g = findConsistent(n, history.filter(() => rng() < hafiza), clue, rng, 8000);
     if (g && !asked.has(g)) return g;
   }
   const g = findConsistent(n, history, clue, rng);

@@ -39,14 +39,14 @@ export function sayScore({ b, c }, n) {
 // ---------------------------------------------------------------- maç
 
 export const jokersFor = (n) => (n <= 2 ? 0 : n <= 6 ? 1 : 2);
-/** 6 haneden itibaren sadece sayı vermek çok zorlaşıyor (bkz. scripts/zorluk-olc.mjs). */
-export const defaultClue = (n) => (n <= 5 ? 'klasik' : 'renkli');
+/** Asıl oyun: sadece kaç tane tuttuğu söylenir. 'renkli' isteğe bağlı kolay moddur. */
+export const DEFAULT_CLUE = 'klasik';
 
 const player = (name, secret, n) => ({ name, secret, guesses: [], notes: {}, jokers: jokersFor(n), opened: {} });
 
 export function newMatch({ mode, n, clue, names, secrets, first = 0, level = null }) {
   return {
-    mode, n, clue: clue ?? defaultClue(n), level, first, turn: first, winner: null, adJoker: false,
+    mode, n, clue: clue ?? DEFAULT_CLUE, level, first, turn: first, winner: null, adJoker: false,
     players: [player(names[0], secrets[0], n), player(names[1], secrets[1], n)],
   };
 }
@@ -112,8 +112,7 @@ export function digitStates(match, who) {
   for (const g of p.guesses) {
     [...g.g].forEach((d, i) => {
       if (match.clue === 'renkli') put(d, ['yok', 'var', 'yer'][+g.m[i]]);
-      else if (g.b + g.c === 0) put(d, 'yok');
-      else if (g.b + g.c === match.n) put(d, 'var');
+      // Klasikte hiçbir çıkarım gösterilmez: hangisi tuttu, oyuncu kendi bulup not alır.
     });
   }
   for (const d of Object.values(p.opened)) put(d, 'yer');

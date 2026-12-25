@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { score, sayScore, isValid, randomNumber, newMatch, applyGuess, isLastChance, digitStates, useJoker, knownPositions, defaultClue } from '../src/core.js';
+import { score, sayScore, isValid, randomNumber, newMatch, applyGuess, isLastChance, digitStates, useJoker, knownPositions, DEFAULT_CLUE } from '../src/core.js';
 import { aiGuess, findConsistent } from '../src/ai.js';
 import { fullAdDue } from '../src/ads.js';
 
@@ -23,12 +23,12 @@ test('ilk başlayan bilirse ötekinin son hakkı var', () => {
   m = match(); applyGuess(m, '5670'); applyGuess(m, '1234'); assert.equal(m.winner, 1);
   m = match({ first: 1 }); assert.equal(m.turn, 1); applyGuess(m, '1234'); assert.ok(isLastChance(m)); applyGuess(m, '0123'); assert.equal(m.winner, 1);
 });
-test('klavye: klasikte yalnızca kesin olan işaretlenir', () => {
+test('klavye: klasikte oyun hiçbir rakamı kendiliğinden işaretlemez', () => {
   const m = match(); applyGuess(m, '1234'); applyGuess(m, '9876'); applyGuess(m, '5790');
   const s = digitStates(m, 0);
-  assert.equal(s[1], 'yok'); assert.equal(s[5], undefined);
+  assert.deepEqual(s, {});
   m.players[0].notes = { 5: 'var', 1: 'var' };
-  assert.equal(digitStates(m, 0)[5], 'var'); assert.equal(digitStates(m, 0)[1], 'yok');
+  assert.deepEqual(digitStates(m, 0), { 5: 'var', 1: 'var' });
   const r = match({ clue: 'renkli' }); applyGuess(r, '5790');
   assert.deepEqual(digitStates(r, 0), { 5: 'yer', 7: 'var', 9: 'yok', 0: 'yok' });
 });
@@ -52,7 +52,7 @@ test('bilgisayar her uzunlukta, iki ipucuyla da sonuca varır; tahmini ipuçlar�
   }
 });
 test('çelişkili ipucunda null döner', () => assert.equal(findConsistent(2, [{ g: '12', b: 2, c: 0, m: '22' }, { g: '34', b: 2, c: 0, m: '22' }], 'klasik'), null));
-test('varsayılan ipucu', () => { assert.equal(defaultClue(5), 'klasik'); assert.equal(defaultClue(6), 'renkli'); });
+test('varsayılan her uzunlukta klasik', () => { assert.equal(DEFAULT_CLUE, 'klasik'); for (let n = 2; n <= 10; n++) assert.equal(newMatch({ mode: 'ai', n, names: ['A', 'B'], secrets: [randomNumber(n), randomNumber(n)] }).clue, 'klasik'); });
 test('tam ekran reklam sıklığı', () => {
   const c = { graceMatches: 3, everyMatches: 3, minGapMs: 180000 };
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((p) => fullAdDue(p, 0, 1e9, c)), [false, false, false, false, false, true, false, false, true]);

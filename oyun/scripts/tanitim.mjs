@@ -57,11 +57,11 @@ if (what !== 'video') {
     shot('ekran-1.png', klasik, 'Rakibin sayısını bul'),
     shot('ekran-2.png', merdiven, '2 rakamla başla, 10’a tırman'),
     shot('ekran-3.png', iki, 'Aynı telefonda iki kişi'),
-    shot('ekran-4.png', renkli, '10 rakam için renkli ipucu'),
+    shot('ekran-4.png', renkli, 'Kolay modda tutan rakamlar renkli'),
     shot('ekran-5.png', sonuc, 'Son hakka kadar bitmez'),
     still('magaza-kapak-1024x500.png', 1024, 500, `<div style="position:absolute;right:20px;top:20px;width:560px;height:460px">${scene()}</div><h1>Kapalı<br>Kâğıt</h1><p>İki kişilik<br>sayı düellosu</p>`, 'h1{position:absolute;left:52px;top:112px;font-size:112px}p{position:absolute;left:56px;top:346px;font-size:36px}svg{width:100%;height:100%}'),
     still('afis-kare-1080.png', 1080, 1080, `<h1>Kâğıdını kapat,<br>sayını sakla.</h1><div class="sc">${scene()}</div><p>Kapalı Kâğıt: iki kişilik sayı düellosu</p>`, 'h1{position:absolute;left:64px;top:64px;font-size:122px}.sc{position:absolute;left:90px;top:330px;width:900px;height:570px}svg{width:100%;height:100%}p{position:absolute;left:64px;right:64px;bottom:52px;font-size:46px}'),
-    still('afis-hikaye-1080x1920.png', 1080, 1920, `<h1>Arkadaşın 5678 yazdı.<br>Sen 5790 dedin.</h1><div class="c"><div><b>5</b><span>doğru yerde</span></div><div><b class="n">7</b><span>yanlış yerde</span></div></div><div class="sc">${scene()}</div><h2>Kaç soruda bulursun?</h2><p>Kapalı Kâğıt</p>`,
+    still('afis-hikaye-1080x1920.png', 1080, 1920, `<h1>Arkadaşın 5678 yazdı.<br>Sen 5790 dedin.</h1><div class="c"><div><b>1</b><span>doğru yerde</span></div><div><b class="n">1</b><span>yanlış yerde</span></div></div><div class="sc">${scene()}</div><h2>Hangileri, sen bul.</h2><p>Kapalı Kâğıt</p>`,
       'h1{position:absolute;left:70px;right:60px;top:130px;font-size:112px}.c{position:absolute;left:70px;top:610px;display:grid;gap:26px;font-size:62px}.c div{display:flex;align-items:center;gap:30px}.c b{font:110px/140px "Patrick Hand";width:140px;height:140px;text-align:center;background:#0b8a4b;border-radius:26px}.c .n{background:#ffe2a0;color:#6b4700;border-radius:50%;box-shadow:inset 0 0 0 8px #f2a100}.sc{position:absolute;left:60px;top:920px;width:960px;height:590px}svg{width:100%;height:100%}h2{position:absolute;left:70px;right:70px;top:1620px;font-size:92px;font-weight:800;line-height:1}p{position:absolute;left:72px;top:1750px;font-size:54px}'),
   ]);
 }
@@ -110,7 +110,7 @@ if (what !== 'gorsel') {
     const full = '7418205936', n = Math.max(2, Math.min(10, 2 + Math.floor((t - 11.1) / 0.22)));
     put('num', 10.7, 14, () => `scale(${0.88 + 0.12 * back(((t - 11.1) % 0.22) / 0.16 + (n === 10 || t < 11.1 ? 1 : 0))})`);
     $('num').textContent = full.slice(0, n); $('num').style.fontSize = `${Math.min(250, 1010 / n)}px`; $('num').style.lineHeight = '300px';
-    if (t >= 14) $('t6').innerHTML = t < 15.7 ? 'Zorlaşınca renkli ipucu.' : 'Aynı telefonda iki kişi.';
+    if (t >= 14) $('t6').innerHTML = t < 15.7 ? 'Zor geldiyse<br>kolay mod.' : 'Aynı telefonda iki kişi.';
     fade('t6', t < 15.7 ? 14.1 : 15.7, t < 15.7 ? 15.7 : 17.3);
     put('p1', 14.05, 17.3, (d, r) => `translateY(${(1 - back(d / 0.45)) * 900 + (1 - out(r / 0.25)) * 900}px) translateX(${70 - 70 * out((t - 15.6) / 0.4)}px) rotate(${-4 * out((t - 15.6) / 0.4)}deg)`);
     put('p2', 15.65, 17.3, (d, r) => `translateY(${(1 - back(d / 0.45)) * 900 + (1 - out(r / 0.25)) * 900}px) rotate(4deg)`);
